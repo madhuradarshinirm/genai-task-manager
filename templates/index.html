@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Manager</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🤖 AI Task Manager</h1>
+
+<input id="userInput" placeholder="Type your task...">
+
+<div class="buttons">
+<button onclick="sendMessage()">Send</button>
+<button onclick="startVoice()">🎤</button>
+<button onclick="goView()">📊</button>
+</div>
+
+<div id="chat"></div>
+
+</div>
+
+<script>
+
+// 🚀 Send message
+function sendMessage(){
+ let msg=document.getElementById("userInput").value;
+
+ fetch("/ask",{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({message:msg})
+ })
+ .then(res=>res.json())
+ .then(data=>{
+  let chat=document.getElementById("chat");
+
+  chat.innerHTML += `
+  <div class="user">${msg}</div>
+  <div class="ai">${data.response} ✨</div>
+  <div class="blast">💥😊</div>
+  `;
+
+  chat.scrollTop = chat.scrollHeight;
+
+  notify("Task Added Successfully!");
+ });
+}
+
+// 🎤 Voice input
+function startVoice(){
+ let rec=new(window.SpeechRecognition||window.webkitSpeechRecognition)();
+ rec.start();
+
+ rec.onresult=function(e){
+  let text=e.results[0][0].transcript;
+  document.getElementById("userInput").value=text;
+ };
+}
+
+// 🔔 Notification
+function notify(msg){
+ if(Notification.permission==="granted"){
+   new Notification(msg);
+ } else {
+   Notification.requestPermission();
+ }
+}
+
+// 🔁 Repeat reminder every 1 hour
+setInterval(()=>{
+ notify("Reminder: Check your tasks!");
+},3600000);
+
+// 📊 Go to view page
+function goView(){
+ window.location="/view";
+}
+
+</script>
+
+</body>
+</html>

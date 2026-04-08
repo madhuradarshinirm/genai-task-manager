@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>View Data</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📊 Dashboard</h1>
+
+<h2>📝 Tasks</h2>
+<div id="tasks"></div>
+
+<h2>📅 Events</h2>
+<div id="events"></div>
+
+<h2>📓 Notes</h2>
+<div id="notes"></div>
+
+</div>
+
+<script>
+
+function loadAll(){
+ fetch("/all_data")
+ .then(res=>res.json())
+ .then(data=>{
+
+  let tasksHTML="";
+  data.tasks.forEach((t)=>{
+    tasksHTML += `
+    <div>
+      📝 ${t[1]}
+      <button onclick="deleteTask(${t[0]})">❌</button>
+    </div>`;
+  });
+
+  let eventsHTML="";
+  data.events.forEach((e)=>{
+    eventsHTML += `
+    <div>
+      📅 ${e[1]}
+      <button onclick="deleteEvent(${e[0]})">❌</button>
+    </div>`;
+  });
+
+  let notesHTML="";
+  data.notes.forEach((n)=>{
+    notesHTML += `
+    <div>
+      📓 ${n[1]}
+      <button onclick="deleteNote(${n[0]})">❌</button>
+    </div>`;
+  });
+
+  document.getElementById("tasks").innerHTML = tasksHTML;
+  document.getElementById("events").innerHTML = eventsHTML;
+  document.getElementById("notes").innerHTML = notesHTML;
+
+ });
+}
+
+// DELETE FUNCTIONS
+function deleteTask(id){
+ fetch("/delete_task/"+id).then(()=>loadAll());
+}
+
+function deleteEvent(id){
+ fetch("/delete_event/"+id).then(()=>loadAll());
+}
+
+function deleteNote(id){
+ fetch("/delete_note/"+id).then(()=>loadAll());
+}
+
+// AUTO LOAD
+window.onload = loadAll;
+
+</script>
+
+</body>
+</html>
